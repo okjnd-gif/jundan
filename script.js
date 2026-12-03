@@ -607,17 +607,17 @@
             const upload = document.getElementById('collection-upload');
             if (!grid || !upload) return;
             const key = 'the-archive-collection-v1';
+            const defaultWorks = [
+                { title: 'Hygiene HUB', image: './uploads/desain/Hygiene%20HUB.png', category: 'graphic', year: new Date().getFullYear(), medium: 'Graphic Design', description: 'Karya desain Hygiene HUB.' },
+                { title: 'LINE OC 1', image: './uploads/desain/LINE%20OC%201.png', category: 'graphic', year: new Date().getFullYear(), medium: 'Graphic Design', description: 'Karya desain LINE OC 1.' },
+                { title: 'MAPS MICOTOPIA', image: './uploads/desain/MAPS%20MICOTOPIA.jpeg', category: 'graphic', year: new Date().getFullYear(), medium: 'Graphic Design', description: 'Karya desain Maps Micotopia.' },
+                { title: 'Selecta', image: './uploads/desain/Selecta.jpeg', category: 'graphic', year: new Date().getFullYear(), medium: 'Graphic Design', description: 'Karya desain Selecta.' }
+            ];
             let works;
             try { works = JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) { works = null; }
-            if (!Array.isArray(works)) {
-                works = [{
-                    title: 'Karya Desain 01',
-                    image: './uploads/desain/1..png',
-                    category: 'graphic',
-                    year: new Date().getFullYear(),
-                    medium: 'Graphic Design',
-                    description: 'Karya visual dari koleksi desain yang telah diunggah.'
-                }];
+            if (!Array.isArray(works) || works.some((work) => !work.image || work.image.includes('1..png'))) {
+                works = defaultWorks;
+                localStorage.setItem(key, JSON.stringify(defaultWorks));
             }
             const render = () => {
                 grid.innerHTML = '';
