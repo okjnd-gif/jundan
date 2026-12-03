@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Archive — 4D Immersive Curated Portfolio</title>
+    <link rel="icon" href="./favicon.png" type="image/png">
+    <link rel="shortcut icon" href="./favicon.png" type="image/png">
+
+    <!-- Google Fonts: Tipografi Klasik Museum & Label Arsip -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">    <!-- Tailwind CSS -->
+    <script src="tailwind.config.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js untuk Ruang 3D/4D Interaktif -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Lenis Smooth Scroll untuk Inersia Guliran Super Halus -->
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="ivory" class="paper-grain font-sans antialiased selection:bg-gallery-gold selection:text-white">
+
+    <!-- Tirai Pembuka Galeri (Smooth Entrance Curtain) -->
+    <div id="entrance-curtain" class="fixed inset-0 z-[70] bg-[#141311] flex flex-col items-center justify-center pointer-events-none transition-all duration-[1350ms] ease-[cubic-bezier(0.16,1,0.3,1)]">
+        <span class="font-mono text-[11px] tracking-[0.35em] uppercase text-[#B89F5D] mb-3">THE ARCHIVE • 4D EXHIBITION</span>
+        <div class="w-32 h-[1px] bg-[#B89F5D]/60"></div>
+    </div>
+
+    <!-- Latar animasi 4D global untuk seluruh slide -->
+    <canvas id="spatial-4d-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-0 transition-opacity duration-[1600ms] ease-out"></canvas>
+
+    <!-- Cahaya Aurora Atmosferik -->
+    <div class="aurora-orb w-[34rem] h-[34rem] -top-24 -left-24" style="background: var(--orb-1);"></div>
+    <div class="aurora-orb w-[30rem] h-[30rem] bottom-10 -right-24" style="background: var(--orb-2); animation-delay: -6s;"></div>
+
+    <!-- Ambient Spotlight mengikuti kursor -->
+    <div id="ambient-spotlight" class="fixed inset-0 pointer-events-none z-[1]"></div>
+
+    <!-- =========================================================
+         HEADER & NAVIGASI MUSEUM 4D
+    ========================================================= -->
+    <header id="main-header" class="fixed top-0 left-0 right-0 z-40 backdrop-blur-md border-b border-gallery-border">
+        <!-- Garis Progres Emas -->
+        <div id="scroll-progress-bar" class="h-[2.5px] bg-gallery-gold w-0 transition-[width] duration-75"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+            <a href="#pintu-masuk" class="flex items-center gap-3 group">
+                <div class="w-9 h-9 rounded-full border border-gallery-gold flex items-center justify-center font-serif italic font-bold text-base text-gallery-goldDark group-hover:bg-gallery-gold group-hover:text-white transition-colors">
+                    4D
+                </div>
+                <div>
+                    <span class="font-serif text-lg sm:text-xl font-bold tracking-wide block leading-none text-gallery-ink">THE ARCHIVE</span>
+                    <span class="font-mono text-[9px] sm:text-[10px] tracking-[0.2em] text-gallery-muted uppercase block mt-1">
+                        DIMENSION 2026 • <span id="active-room-indicator" class="text-gallery-goldDark font-bold">01. PERKENALAN KURATOR</span>
+                    </span>
+                </div>
+            </a>
+
+            <!-- Navigasi Desktop -->
+            <nav class="hidden lg:flex items-center gap-7 font-mono text-xs tracking-widest uppercase">
+                <a href="#pintu-masuk" class="text-gallery-muted hover:text-gallery-goldDark transition-colors">01. Perkenalan</a>
+                <a href="#pengalaman-4k" class="text-gallery-muted hover:text-gallery-goldDark transition-colors">02. Tentang</a>
+                <a href="#ruang-pamer" class="text-gallery-muted hover:text-gallery-goldDark transition-colors">03. Desain</a>
+                <a href="#meja-informasi" class="px-4 py-2 rounded-full border border-gallery-ink text-gallery-ink hover:bg-gallery-ink hover:text-gallery-bg transition-all">Meja Informasi</a>
+            </nav>
+
+            <!-- Tombol Menu Mobile -->
+            <button id="mobile-menu-btn" aria-label="Buka Menu Galeri" class="lg:hidden p-2.5 rounded-xl border border-gallery-border text-gallery-ink hover:bg-gallery-surface transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 7h16M4 12h16M4 17h16"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Dropdown Menu Mobile -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-gallery-bg/95 backdrop-blur-xl border-b border-gallery-border px-6 py-5 space-y-3 font-mono text-xs tracking-widest uppercase">
+            <a href="#pintu-masuk" class="mobile-nav-link block py-2 text-gallery-ink hover:text-gallery-goldDark">01. Perkenalan</a>
+            <a href="#pengalaman-4k" class="mobile-nav-link block py-2 text-gallery-ink hover:text-gallery-goldDark">02. Tentang</a>
+            <a href="#ruang-pamer" class="mobile-nav-link block py-2 text-gallery-ink hover:text-gallery-goldDark">03. Desain</a>
+            <a href="#meja-informasi" class="mobile-nav-link block py-2 text-gallery-goldDark font-bold">05. Meja Informasi</a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+
+        <!-- =========================================================
+             SLIDE 01: PINTU MASUK — PERKENALAN KURATOR
+        ========================================================= -->
+        <section id="pintu-masuk" data-room="01. PERKENALAN KURATOR" data-theme="ivory" class="min-h-screen pt-28 sm:pt-36 pb-20 px-4 sm:px-8 flex items-center">
+            <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+                <!-- Kolom Kiri: Identitas & Manifesto Kurator -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="hero-entrance-item inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-gallery-border bg-gallery-card backdrop-blur-md font-mono text-[10px] sm:text-xs tracking-[0.25em] uppercase text-gallery-goldDark">
+                        <span class="w-2 h-2 rounded-full bg-gallery-gold animate-pulse"></span>
+                        SLIDE 01 • CURATOR INTRODUCTION • EST. 2020
+                    </div>
+
+                    <h1 class="hero-entrance-item font-serif text-5xl sm:text-7xl lg:text-[5.25rem] font-bold leading-[0.98] tracking-tight text-gallery-ink">
+                        Portofolio <br>
+                        <span class="italic font-normal text-gallery-goldDark">Desain &amp; Visual.</span>
+                    </h1>
+
+                    <p class="hero-entrance-item text-base sm:text-lg text-gallery-muted max-w-xl leading-relaxed">
+                        Koleksi karya desain pilihan dalam satu galeri digital. Setiap karya ditampilkan langsung dari file yang Anda unggah, tanpa contoh atau gambar acak.
+                    </p>
+
+                    <!-- Statistik Singkat -->
+                    <div class="hero-entrance-item grid grid-cols-2 gap-4 py-5 border-y border-gallery-border max-w-lg font-mono">
+                        <div>
+                            <span class="text-2xl sm:text-3xl font-serif font-bold text-gallery-ink block">01</span>
+                            <span class="text-[10px] tracking-widest uppercase text-gallery-muted">Karya Tersedia</span>
+                        </div>
+                        <div>
+                            <span class="text-2xl sm:text-3xl font-serif font-bold text-gallery-goldDark block">2D</span>
+                            <span class="text-[10px] tracking-widest uppercase text-gallery-muted">Koleksi Desain</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Aksi -->
+                    <div class="hero-entrance-item flex flex-wrap items-center gap-4 pt-2">
+                        <a href="#pengalaman-4k" class="px-7 py-4 rounded-full bg-gallery-ink text-gallery-bg font-mono text-xs tracking-[0.22em] uppercase font-bold hover:opacity-90 transition-all shadow-lg">
+                            Masuk ke Pameran ↓
+                        </a>
+                        <a href="#ruang-pamer" class="px-7 py-4 rounded-full border border-gallery-border bg-gallery-card text-gallery-ink font-mono text-xs tracking-[0.22em] uppercase hover:border-gallery-gold transition-all">
+                            Lihat Koleksi
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Potret Kurator Berbingkai 3D Tilt (Ukuran Ringkas & Proporsional) -->
+                <div class="lg:col-span-5 hero-entrance-item flex justify-center lg:justify-end">
+                    <div class="museum-frame tilt-card rounded-3xl relative overflow-hidden w-full max-w-[210px] sm:max-w-[240px] !p-3.5">
+                        <div class="holo-glare"></div>
+                        <div class="flex items-center justify-between font-mono text-[8px] tracking-widest uppercase text-gallery-muted mb-2">
+                            <span>PORTRAIT NO. 00</span>
+                            <span>JAKARTA • ID</span>
+                        </div>
+                        <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-gallery-surface border border-gallery-border relative flex items-center justify-center">
+                            <span class="font-serif text-6xl italic text-gallery-goldDark">DV</span>
+                            <div class="absolute bottom-2.5 left-2.5 right-2.5 text-gallery-muted font-mono text-[8px] tracking-widest uppercase flex items-center justify-between">
+                                <span>DESIGN ARCHIVE</span>
+                                <span>2026</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- =========================================================
+             SLIDE 02: PORTAL TEKS ZOOM "ABOUT ME" -> TENTANG KITA -> USAP KIRI KE DESAIN
+        ========================================================= -->
+        <section id="pengalaman-4k" data-room="02. TENTANG KITA" data-theme="amethyst" class="relative h-[420vh]">
+            <div class="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center">
+
+                <!-- Lapisan 1: Teks Raksasa ABOUT ME yang Di-Zoom Masuk Hingga Putih Polos -->
+                <div id="portal-intro-layer" class="absolute inset-0 flex flex-col items-center justify-center px-4 text-center z-10 pointer-events-none">
+                    <span class="font-mono text-[10px] sm:text-xs tracking-[0.35em] uppercase text-gallery-goldDark mb-3">
+                        SLIDE 02 • GULIR MASUK KE DALAM TEKS
+                    </span>
+                    <h2 id="portal-zoom-title" class="font-serif font-bold text-[15vw] sm:text-[12vw] leading-none tracking-tight text-gallery-ink select-none will-change-transform [backface-visibility:hidden]">
+                        ABOUT ME
+                    </h2>
+                    <span class="font-mono text-[10px] sm:text-xs tracking-[0.28em] uppercase text-gallery-muted mt-4">
+                        MEMASUKI PROFIL &amp; REKAM JEJAK ↓
+                    </span>
+                </div>
+
+                <!-- Lapisan 2: Layar Putih Polos Transisi (Tanpa Kedip) -->
+                <div id="portal-whiteout-layer" class="fixed inset-0 bg-white z-20 pointer-events-none opacity-0 will-change-[opacity]"></div>
+
+                <!-- Lapisan Pratinjau Slide 03 Desain di Balik Usapan Kiri -->
+                <div id="portal-design-reveal-layer" class="absolute inset-0 flex flex-col items-center justify-center px-6 text-center z-20 pointer-events-none opacity-0 will-change-[opacity,transform]">
+                    <span class="font-mono text-xs tracking-[0.35em] uppercase text-[#38BDF8] mb-3">
+                        MEMBUKA SLIDE 03 • SAYAP PAMERAN
+                    </span>
+                    <h3 class="font-serif text-4xl sm:text-6xl font-bold text-white">
+                        Koleksi <span class="italic font-normal text-[#38BDF8]">Desain &amp; Visual</span>
+                    </h3>
+                    <p class="font-mono text-xs tracking-widest uppercase text-blue-200/80 mt-3">
+                        TERUS GULIR UNTUK MENJELAJAHI ARTEFAK ↓
+                    </p>
+                </div>
+
+                <!-- Lapisan 3: Ruang Tentang Kita (Mengusap ke Kiri Saat Digulir Lanjut) -->
+                <div id="portal-experience-layer" class="absolute inset-0 z-30 flex items-center justify-center px-4 sm:px-8 opacity-0 invisible will-change-[transform,opacity]">
+                    <div class="max-w-6xl w-full mx-auto">
+                        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                            <div>
+                                <span class="font-mono text-xs tracking-[0.3em] uppercase text-gallery-gold block mb-2">
+                                    SLIDE 02 • TENTANG KITA &amp; REKAM JEJAK
+                                </span>
+                                <h2 class="font-serif text-3xl sm:text-5xl font-bold text-gallery-ink">
+                                    Filosofi &amp; <span class="italic font-normal text-gallery-gold">Perjalanan Karya</span>
+                                </h2>
+                            </div>
+                            <p class="text-xs sm:text-sm text-gallery-muted max-w-md leading-relaxed">
+                                Menggabungkan ketelitian kuratorial museum dengan teknologi visual modern. Terus gulir untuk mengusap layar ini ke kiri menuju koleksi desain.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <!-- Kartu 1 -->
+                            <div class="portal-exp-card p-6 rounded-3xl bg-gallery-card border border-gallery-border backdrop-blur-xl space-y-3">
+                                <span class="font-mono text-[10px] tracking-widest uppercase text-gallery-gold">DESAIN</span>
+                                <h3 class="font-serif text-2xl font-bold text-gallery-ink">Karya Visual</h3>
+                                <p class="text-xs sm:text-sm text-gallery-muted leading-relaxed">
+                                    Menampilkan karya desain sesuai file asli yang diunggah ke folder koleksi.
+                                </p>
+                            </div>
+
+                            <!-- Kartu 2 -->
+                            <div class="portal-exp-card p-6 rounded-3xl bg-gallery-card border border-gallery-border backdrop-blur-xl space-y-3">
+                                <span class="font-mono text-[10px] tracking-widest uppercase text-gallery-gold">KOLEKSI</span>
+                                <h3 class="font-serif text-2xl font-bold text-gallery-ink">Portofolio Terpilih</h3>
+                                <p class="text-xs sm:text-sm text-gallery-muted leading-relaxed">
+                                    Galeri dibuat ringkas agar hanya karya yang benar-benar tersedia yang ditampilkan.
+                                </p>
+                            </div>
+
+                            <!-- Kartu 3 -->
+                            <div class="portal-exp-card p-6 rounded-3xl bg-gallery-card border border-gallery-border backdrop-blur-xl space-y-3">
+                                <span class="font-mono text-[10px] tracking-widest uppercase text-gallery-gold">FORMAT</span>
+                                <h3 class="font-serif text-2xl font-bold text-gallery-ink">Gambar Digital</h3>
+                                <p class="text-xs sm:text-sm text-gallery-muted leading-relaxed">
+                                    Karya dapat dilihat dalam tampilan galeri dan diperbesar untuk pratinjau.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Pita Tipografi Kinetik Pertama -->
+        <div class="py-6 border-y border-gallery-border bg-gallery-surface/60 backdrop-blur-md overflow-hidden select-none">
+            <div id="marquee-left" class="flex whitespace-nowrap font-mono text-xs sm:text-sm tracking-[0.3em] uppercase text-gallery-muted will-change-transform">
+                <span class="mx-6">CURATED EXHIBITION • VISUAL IDENTITY • EDITORIAL LAYOUT •</span>
+                <span class="mx-6">CURATED EXHIBITION • VISUAL IDENTITY • EDITORIAL LAYOUT •</span>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             SLIDE 03: KOLEKSI DESAIN & KARYA PILIHAN (RUANG PAMER)
+        ========================================================= -->
+        <section id="ruang-pamer" data-room="03. KOLEKSI DESAIN" data-theme="sapphire" class="py-24 sm:py-32 px-4 sm:px-8">
+            <div class="max-w-7xl mx-auto">
+
+                <!-- Tajuk Ruang Pamer & Tombol Filter -->
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14 reveal-item">
+                    <div>
+                        <span class="font-mono text-xs tracking-[0.3em] uppercase text-gallery-gold block mb-3">
+                            SLIDE 03 • SAYAP UTAMA PAMERAN DESAIN
+                        </span>
+                        <h2 class="font-serif text-4xl sm:text-6xl font-bold text-gallery-ink">
+                            Koleksi <span class="italic font-normal text-gallery-gold">Desain Pilihan</span>
+                        </h2>
+                        <div class="gold-rule-draw w-24 h-[1.5px] bg-gallery-gold mt-5"></div>
+                    </div>
+
+                    <!-- Filter Kategori -->
+                    <div class="flex flex-wrap gap-2.5 font-mono text-[11px] tracking-widest uppercase">
+                        <button type="button" data-filter="all" class="filter-btn active px-4 py-2.5 rounded-full border border-gallery-ink bg-gallery-ink text-gallery-bg transition-all">
+                            Semua (01)
+                        </button>
+                        <button type="button" data-filter="graphic" class="filter-btn px-4 py-2.5 rounded-full border border-gallery-border bg-gallery-card text-gallery-ink hover:border-gallery-gold transition-all">
+                            Graphic Design
+                        </button>
+                        <button type="button" data-filter="editorial" class="filter-btn px-4 py-2.5 rounded-full border border-gallery-border bg-gallery-card text-gallery-ink hover:border-gallery-gold transition-all">
+                            Editorial
+                        </button>
+                        <button type="button" data-filter="uiux" class="filter-btn px-4 py-2.5 rounded-full border border-gallery-border bg-gallery-card text-gallery-ink hover:border-gallery-gold transition-all">
+                            Interactive UI
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <p class="text-sm text-gallery-muted">Koleksi mengikuti gambar yang Anda unggah. Unggahan baru mengganti contoh koleksi.</p>
+                    <label class="px-5 py-3 rounded-full bg-gallery-ink text-gallery-bg font-mono text-xs uppercase tracking-wider cursor-pointer hover:opacity-80">
+                        + Unggah Karya <input id="collection-upload" type="file" accept="image/*" multiple class="sr-only">
+                    </label>
+                </div>
+                <!-- Grid Artefak Desain -->
+                <div id="collection-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+
+                    <!-- Exhibit 01 -->
+                    <article data-category="graphic"
+                             data-id="EXHIBIT 01"
+                             data-title="Monograf Arsitektur Tropis"
+                             data-year="2026"
+                             data-client="Yayasan Arsitektur Nusantara"
+                             data-medium="Adobe InDesign, Illustrator"
+                             data-image="./uploads/desain/1..png"
+                             data-background="Yayasan membutuhkan publikasi arsip yang mendokumentasikan 40 bangunan tropis bersejarah dengan nuansa kontemporer."
+                             data-process="Menerapkan grid Swiss klasik dengan ruang putih luas, tipografi serif kontras tinggi, serta kertas bertekstur."
+                             data-impact="Terjual habis pada cetakan pertama dan memenangkan penghargaan Desain Publikasi Terbaik 2026."
+                             class="exhibit-card reveal-item museum-frame tilt-card rounded-3xl cursor-pointer relative overflow-hidden group">
+                        <div class="holo-glare"></div>
+                        <div class="flex items-center justify-between font-mono text-[10px] tracking-widest uppercase text-gallery-gold mb-4">
+                            <span>EXHIBIT 01</span>
+                            <span class="px-3 py-1 rounded-full border border-gallery-border">GRAPHIC DESIGN • 2026</span>
+                        </div>
+                        <div class="art-frame-reveal aspect-[16/10] rounded-2xl overflow-hidden bg-gallery-surface mb-5 border border-gallery-border">
+                            <img src="./uploads/desain/1..png"
+                                 onerror="this.src='./uploads/desain/1..png'"
+                                 alt="Monograf Arsitektur Tropis"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        </div>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-gallery-ink mb-2">Monograf Arsitektur Tropis</h3>
+                        <p class="text-xs sm:text-sm text-gallery-muted leading-relaxed mb-5">
+                            Kurasi visual dan tata letak buku pameran arsitektur modern dengan pendekatan grid klasik dan tipografi berkarakter.
+                        </p>
+                        <div class="pt-4 border-t border-gallery-border flex items-center justify-between font-mono text-[11px] tracking-wider uppercase text-gallery-muted">
+                            <span>MEDIUM: INDESIGN &amp; ILLUSTRATOR</span>
+                            <span class="text-gallery-gold font-bold group-hover:translate-x-1 transition-transform">PLAKAT DETAIL →</span>
+                        </div>
+                    </article>
+
+                    <!-- Exhibit 02 -->
+                    <article data-category="uiux"
+                             data-id="EXHIBIT 02"
+                             data-title="Galeri Virtual: Kronik Waktu"
+                             data-year="2026"
+                             data-client="Museum Seni Kontemporer"
+                             data-medium="Figma, WebGL, Interactive UI"
+                             data-image="./uploads/desain/1..png"
+                             data-background="Menciptakan pengalaman kunjungan museum digital yang terasa imersif bagi pengunjung jarak jauh."
+                             data-process="Merancang antarmuka berbasis linimasa spasial dengan transisi mikro halus dan sistem navigasi berbasis katalog."
+                             data-impact="Meningkatkan durasi kunjungan rata-rata di situs pameran hingga 3,4 kali lipat."
+                             class="exhibit-card reveal-item museum-frame tilt-card rounded-3xl cursor-pointer relative overflow-hidden group">
+                        <div class="holo-glare"></div>
+                        <div class="flex items-center justify-between font-mono text-[10px] tracking-widest uppercase text-gallery-gold mb-4">
+                            <span>EXHIBIT 02</span>
+                            <span class="px-3 py-1 rounded-full border border-gallery-border">INTERACTIVE UI • 2026</span>
+                        </div>
+                        <div class="art-frame-reveal aspect-[16/10] rounded-2xl overflow-hidden bg-gallery-surface mb-5 border border-gallery-border">
+                            <img src="./uploads/desain/1..png"
+                                 onerror="this.src='./uploads/desain/1..png'"
+                                 alt="Galeri Virtual Kronik Waktu"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        </div>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-gallery-ink mb-2">Galeri Virtual: Kronik Waktu</h3>
+                        <p class="text-xs sm:text-sm text-gallery-muted leading-relaxed mb-5">
+                            Perancangan sistem antarmuka ruang pamer interaktif dengan navigasi kronologis dan pencahayaan adaptif.
+                        </p>
+                        <div class="pt-4 border-t border-gallery-border flex items-center justify-between font-mono text-[11px] tracking-wider uppercase text-gallery-muted">
+                            <span>MEDIUM: FIGMA &amp; SPATIAL UI</span>
+                            <span class="text-gallery-gold font-bold group-hover:translate-x-1 transition-transform">PLAKAT DETAIL →</span>
+                        </div>
+                    </article>
+
+                    <!-- Exhibit 03 -->
+                    <article data-category="editorial"
+                             data-id="EXHIBIT 03"
+                             data-title="Jurnal Tipografi &amp; Ruang"
+                             data-year="2025"
+                             data-client="Kolektif Desain Aksara"
+                             data-medium="Editorial System, Print &amp; Digital"
+                             data-image="./uploads/desain/1..png"
+                             data-background="Menghidupkan kembali esai-esai visual tentang sejarah desain grafis Nusantara dalam format jurnal berkala."
+                             data-process="Mengombinasikan huruf serif bersejarah dengan indeks katalog monospace untuk hierarki baca yang presisi."
+                             data-impact="Menjadi rujukan kuratorial bagi mahasiswa desain dan praktisi kreatif di 12 kota."
+                             class="exhibit-card reveal-item museum-frame tilt-card rounded-3xl cursor-pointer relative overflow-hidden group">
+                        <div class="holo-glare"></div>
+                        <div class="flex items-center justify-between font-mono text-[10px] tracking-widest uppercase text-gallery-gold mb-4">
+                            <span>EXHIBIT 03</span>
+                            <span class="px-3 py-1 rounded-full border border-gallery-border">EDITORIAL • 2025</span>
+                        </div>
+                        <div class="art-frame-reveal aspect-[16/10] rounded-2xl overflow-hidden bg-gallery-surface mb-5 border border-gallery-border">
+                            <img src="./uploads/desain/1..png"
+                                 onerror="this.src='./uploads/desain/1..png'"
+                                 alt="Jurnal Tipografi dan Ruang"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        </div>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-gallery-ink mb-2">Jurnal Tipografi &amp; Ruang</h3>
+                        <p class="text-xs sm:text-sm text-gallery-muted leading-relaxed mb-5">
+                            Eksplorasi tata letak editorial dan sistem indeks arsip untuk antologi sejarah desain komunikasi visual.
+                        </p>
+                        <div class="pt-4 border-t border-gallery-border flex items-center justify-between font-mono text-[11px] tracking-wider uppercase text-gallery-muted">
+                            <span>MEDIUM: EDITORIAL &amp; TYPOGRAPHY</span>
+                            <span class="text-gallery-gold font-bold group-hover:translate-x-1 transition-transform">PLAKAT DETAIL →</span>
+                        </div>
+                    </article>
+
+                    <!-- Exhibit 04 -->
+                    <article data-category="graphic"
+                             data-id="EXHIBIT 04"
+                             data-title="Identitas Visual: Kopi Kala Senja"
+                             data-year="2025"
+                             data-client="Kala Senja Roastery"
+                             data-medium="Brand Identity, Packaging"
+                             data-image="./uploads/desain/1..png"
+                             data-background="Membangun identitas merek kopi spesialti yang memadukan nostalgia stasiun kereta klasik dengan estetika minimalis."
+                             data-process="Merancang sistem label bernomor seri layaknya tiket arsip museum pada setiap kemasan biji kopi."
+                             data-impact="Meningkatkan daya tarik rak ritel dan memperkuat loyalitas kolektor kemasan edisi terbatas."
+                             class="exhibit-card reveal-item museum-frame tilt-card rounded-3xl cursor-pointer relative overflow-hidden group">
+                        <div class="holo-glare"></div>
+                        <div class="flex items-center justify-between font-mono text-[10px] tracking-widest uppercase text-gallery-gold mb-4">
+                            <span>EXHIBIT 04</span>
+                            <span class="px-3 py-1 rounded-full border border-gallery-border">GRAPHIC DESIGN • 2025</span>
+                        </div>
+                        <div class="art-frame-reveal aspect-[16/10] rounded-2xl overflow-hidden bg-gallery-surface mb-5 border border-gallery-border">
+                            <img src="./uploads/desain/1..png"
+                                 onerror="this.src='./uploads/desain/1..png'"
+                                 alt="Identitas Visual Kopi Kala Senja"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        </div>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-gallery-ink mb-2">Identitas Visual: Kopi Kala Senja</h3>
+                        <p class="text-xs sm:text-sm text-gallery-muted leading-relaxed mb-5">
+                            Sistem identitas merek dan desain kemasan kopi spesialti yang terinspirasi dari tiket arsip kereta antik.
+                        </p>
+                        <div class="pt-4 border-t border-gallery-border flex items-center justify-between font-mono text-[11px] tracking-wider uppercase text-gallery-muted">
+                            <span>MEDIUM: BRANDING &amp; PACKAGING</span>
+                            <span class="text-gallery-gold font-bold group-hover:translate-x-1 transition-transform">PLAKAT DETAIL →</span>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             TRANSISI ZOOM MASUK KE DALAM GAMBAR DESAIN -> HILANG -> MASUK VIDEO
+        ========================================================= -->
+        <section id="portal-editing-dive" data-room="04. EDITING & VIDEO" data-theme="emerald" class="hidden">
+            <div class="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center px-4 sm:px-8">
+
+                <!-- Tajuk Pengantar Sebelum Masuk Gambar -->
+                <div id="image-dive-caption" class="absolute top-24 sm:top-28 inset-x-4 text-center z-20 pointer-events-none will-change-[opacity,transform]">
+                    <span class="font-mono text-[10px] sm:text-xs tracking-[0.32em] uppercase text-gallery-gold block mb-2">
+                        TRANSISI LENS DIVE • MASUK KE DALAM GAMBAR DESAIN
+                    </span>
+                    <h3 class="font-serif text-2xl sm:text-4xl font-bold text-gallery-ink">
+                        Menembus Bingkai Menuju <span class="italic font-normal text-gallery-gold">Ruang Video &amp; Editing</span>
+                    </h3>
+                </div>
+
+                <!-- Bingkai Gambar Desain yang Di-Zoom Masuk Lalu Langsung Hilang -->
+                <div id="image-dive-frame" class="relative w-[84vw] max-w-4xl aspect-[16/10] rounded-3xl overflow-hidden border border-gallery-gold/60 shadow-[0_30px_90px_rgba(0,0,0,0.5)] will-change-[transform,opacity] [backface-visibility:hidden]">
+                    <img id="image-dive-photo"
+                         src="./uploads/desain/1..png"
+                         onerror="this.src='./uploads/desain/1..png'"
+                         alt="Portal Gambar Menuju Ruang Video"
+                         class="w-full h-full object-cover will-change-transform">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
+                    <div id="image-dive-overlay-text" class="absolute bottom-6 left-6 right-6 flex items-end justify-between text-white font-mono text-[10px] sm:text-xs tracking-widest uppercase">
+                        <div>
+                            <span class="text-[#34D399] block mb-1">DIVE INTO FRAME • 04</span>
+                            <span class="font-serif italic text-xl sm:text-2xl normal-case">Sayap Penyuntingan Video &amp; Color Grading</span>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md">GULIR MASUK ↓</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =========================================================
+             BABAK IV: RUANG VIDEO, EDITING & RESTORASI
+        ========================================================= -->
+        <section id="ruang-arsip" data-room="04. EDITING & VIDEO" data-theme="emerald" class="hidden">
+            <div class="max-w-6xl mx-auto">
+
+                <div class="text-center max-w-2xl mx-auto mb-14 reveal-item">
+                    <span class="font-mono text-xs tracking-[0.3em] uppercase text-gallery-gold block mb-3">
+                        SLIDE 04 • SAYAP VIDEO, EDITING &amp; COLOR GRADING
+                    </span>
+                    <h2 class="font-serif text-4xl sm:text-6xl font-bold text-gallery-ink">
+                        Cinema &amp; <span class="italic font-normal text-gallery-gold">Editing Suite</span>
+                    </h2>
+                    <div class="gold-rule-draw w-24 h-[1.5px] bg-gallery-gold mx-auto my-5"></div>
+                    <p class="text-sm sm:text-base text-gallery-muted leading-relaxed">
+                        Langsung memasuki ruang produksi video. Saksikan cuplikan montase sinematik dan geser tuas perbandingan untuk melihat transformasi <strong class="text-gallery-ink">RAW Log</strong> menjadi <strong class="text-gallery-ink">Final Color Grade 4K</strong>.
+                    </p>
+                </div>
+
+                <!-- Showcase Video Sinematik Utama -->
+                <div class="reveal-item museum-frame rounded-3xl mb-10">
+                    <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] sm:text-xs tracking-widest uppercase text-gallery-muted mb-4">
+                        <span class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-gallery-gold animate-pulse"></span>
+                            SHOWREEL VIDEO 4K • TIMELINE MASTER 24FPS
+                        </span>
+                        <span class="text-gallery-gold">KOLEKSI DESAIN</span>
+                    </div>
+
+                    <div class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-gallery-border bg-black">
+                        <video autoplay muted loop playsinline
+                               poster="./uploads/desain/1..png"
+                               class="w-full h-full object-cover">
+                        </video>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20 pointer-events-none"></div>
+                        <div class="absolute top-4 left-4 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 font-mono text-[10px] tracking-widest uppercase text-emerald-300">
+                            REC • 4K UHD • 24.00 FPS
+                        </div>
+                        <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-end justify-between gap-3 text-white">
+                            <div>
+                                <span class="font-mono text-[10px] tracking-[0.22em] uppercase text-emerald-300 block">FEATURED REEL • 01</span>
+                                <h3 class="font-serif italic text-xl sm:text-2xl">Nusantara Horizon — Film Dokumenter &amp; Color Showreel</h3>
+                            </div>
+                            <span class="px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md font-mono text-[10px] tracking-widest uppercase">
+                                DAVINCI RESOLVE STUDIO
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Before/After Comparison Slider -->
+                <div class="reveal-item museum-frame rounded-3xl">
+                    <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] sm:text-xs tracking-widest uppercase text-gallery-muted mb-4">
+                        <span>STUDI RESTORASI WARNA • ARCHIVE 2026-B</span>
+                        <span class="text-gallery-gold">GESER GARIS TENGAH ↔</span>
+                    </div>
+
+                    <div id="comparison-container" class="relative w-full aspect-[16/9] rounded-2xl overflow-hidden select-none cursor-ew-resize border border-gallery-border">
+                        <!-- Gambar Sesudah (Final Color Grade) -->
+                        <img src="./uploads/desain/1..png"
+                             onerror="this.src='./uploads/desain/1..png'"
+                             alt="Final Color Grade"
+                             class="w-full h-full object-cover saturate-125 contrast-110">
+                        <span class="absolute bottom-4 right-4 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-white font-mono text-[10px] tracking-widest uppercase">
+                            FINAL GRADE • REC.709
+                        </span>
+
+                        <!-- Lapisan Gambar Sebelum (RAW Log Flat) -->
+                        <div id="comparison-before-layer" class="absolute inset-y-0 left-0 w-1/2 overflow-hidden">
+                            <img id="comparison-before-img"
+                                 src="./uploads/desain/1..png"
+                                 onerror="this.src='./uploads/desain/1..png'"
+                                 alt="RAW Log Footage"
+                                 class="h-full max-w-none object-cover grayscale-[55%] contrast-75 brightness-105">
+                            <span class="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-white font-mono text-[10px] tracking-widest uppercase">
+                                RAW LOG • UNGRADED
+                            </span>
+                        </div>
+
+                        <!-- Handle Slider -->
+                        <div id="comparison-handle" class="comparison-slider-handle absolute inset-y-0 left-1/2 -translate-x-1/2 w-1 bg-gallery-gold shadow-[0_0_20px_rgba(52,211,153,0.8)] flex items-center justify-center">
+                            <div class="w-10 h-10 rounded-full bg-gallery-bg border-2 border-gallery-gold text-gallery-ink flex items-center justify-center font-mono text-xs font-bold shadow-xl">
+                                ↔
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spesifikasi Teknis Editing -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-5 border-t border-gallery-border font-mono text-xs">
+                        <div>
+                            <span class="text-[10px] text-gallery-muted uppercase block">PERANGKAT LUNAK</span>
+                            <span class="text-gallery-ink font-bold">DaVinci Resolve Studio</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-gallery-muted uppercase block">KEDALAMAN WARNA</span>
+                            <span class="text-gallery-ink font-bold">10-Bit 4:2:2 ProRes</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-gallery-muted uppercase block">RITME &amp; CUTTING</span>
+                            <span class="text-gallery-ink font-bold">24fps Cinematic Timeline</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-gallery-muted uppercase block">SOUND DESIGN</span>
+                            <span class="text-gallery-gold font-bold">Spatial Stereo Mix</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =========================================================
+             PORTAL 4D: WARP KE KOLABORASI
+        ========================================================= -->
+        <section id="portal-4k-transition" data-room="05. MEJA INFORMASI" data-theme="terracotta" class="hidden">
+            <div class="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center bg-transparent">
+
+                <!-- Tipografi utama dengan latar animasi 4D geometris -->
+                <div id="k4-center-badge" class="relative z-10 text-center px-4 will-change-[transform,opacity] [backface-visibility:hidden]">
+                    <span class="font-mono text-[10px] sm:text-xs tracking-[0.38em] uppercase text-amber-200/90 block mb-3">
+                        ENTERING 4D SPACE • 05
+                    </span>
+                    <h3 id="k4-hero-text" class="font-serif font-bold text-[12.5vw] sm:text-[9vw] leading-none tracking-tight text-white select-none drop-shadow-[0_0_35px_rgba(251,146,60,0.65)] will-change-transform">
+                        COLLABORATE
+                    </h3>
+                    <p id="k4-sub-text" class="font-mono text-[10px] sm:text-xs tracking-[0.3em] uppercase text-orange-200/80 mt-4">
+                        MENEMBUS DIMENSI 4D MENUJU KOLABORASI ↓
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Pita Tipografi Kinetik Kedua -->
+        <div class="py-6 border-y border-gallery-border bg-gallery-surface/60 backdrop-blur-md overflow-hidden select-none">
+            <div id="marquee-right" class="flex whitespace-nowrap font-mono text-xs sm:text-sm tracking-[0.3em] uppercase text-gallery-muted will-change-transform">
+                <span class="mx-6">AVAILABLE FOR COMMISSION • CREATIVE DIRECTION • BRAND ARCHIVE •</span>
+                <span class="mx-6">AVAILABLE FOR COMMISSION • CREATIVE DIRECTION • BRAND ARCHIVE •</span>
+            </div>
+        </div>
+
+        <!-- =========================================================
+             SLIDE 05: KOLABORASI & MEJA INFORMASI
+        ========================================================= -->
+        <section id="meja-informasi" data-room="05. MEJA INFORMASI" data-theme="terracotta" class="py-24 sm:py-32 px-4 sm:px-8">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+
+                <!-- Kolom Kiri: Ajakan Kolaborasi & Kontak Langsung -->
+                <div class="lg:col-span-5 space-y-6 reveal-item">
+                    <span class="font-mono text-xs tracking-[0.3em] uppercase text-gallery-gold block">
+                        SLIDE 05 • VISITOR &amp; COMMISSION DESK
+                    </span>
+                    <h2 class="font-serif text-4xl sm:text-6xl font-bold text-gallery-ink leading-tight">
+                        Mari Ciptakan <br>
+                        <span class="italic font-normal text-gallery-gold">Artefak Baru.</span>
+                    </h2>
+                    <div class="gold-rule-draw w-24 h-[1.5px] bg-gallery-gold"></div>
+                    <p class="text-sm sm:text-base text-gallery-muted leading-relaxed">
+                        Tersedia untuk proyek desain visual, identitas merek, dan kolaborasi pameran digital.
+                    </p>
+
+                    <!-- Kartu Salin Email -->
+                    <div class="p-5 rounded-2xl bg-gallery-card border border-gallery-border backdrop-blur-md space-y-3">
+                        <span class="font-mono text-[10px] tracking-widest uppercase text-gallery-muted block">KORESPONDENSI RESMI</span>
+                        <div class="flex items-center justify-between gap-3">
+                            <span id="curator-email-text" class="font-mono text-xs sm:text-sm text-gallery-ink font-bold truncate">Kontak belum ditambahkan</span>
+                            <button type="button" id="copy-email-btn" class="px-4 py-2 rounded-full bg-gallery-gold text-gallery-bg font-mono text-[10px] tracking-widest uppercase font-bold hover:opacity-90 transition-opacity shrink-0">
+                                Salin Email
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tautan Sosial -->
+                    <div class="flex flex-wrap gap-3 font-mono text-xs tracking-widest uppercase pt-2">
+                        <span class="px-4 py-2.5 rounded-full border border-gallery-border bg-gallery-card text-gallery-muted">Profil sosial belum ditambahkan</span>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Buku Tamu & Formulir Proyek -->
+                <div class="lg:col-span-7 reveal-item">
+                    <form id="guestbook-form" class="museum-frame rounded-3xl space-y-5">
+                        <div class="flex items-center justify-between font-mono text-[10px] tracking-widest uppercase text-gallery-muted border-b border-gallery-border pb-3">
+                            <span>BUKU TAMU &amp; INQUIRY • FORM 2026</span>
+                            <span class="text-gallery-gold">OPEN FOR COMMISSION</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="visitor-name" class="block font-mono text-[10px] tracking-widest uppercase text-gallery-muted mb-2">Nama Pengunjung / Klien</label>
+                                <input id="visitor-name" type="text" required placeholder="Misal: Nadira Putri"
+                                       class="w-full px-4 py-3 rounded-xl bg-gallery-surface border border-gallery-border text-gallery-ink text-sm focus:outline-none focus:border-gallery-gold">
+                            </div>
+                            <div>
+                                <label for="visitor-email" class="block font-mono text-[10px] tracking-widest uppercase text-gallery-muted mb-2">Alamat Email</label>
+                                <input id="visitor-email" type="email" required placeholder="nama@perusahaan.com"
+                                       class="w-full px-4 py-3 rounded-xl bg-gallery-surface border border-gallery-border text-gallery-ink text-sm focus:outline-none focus:border-gallery-gold">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="project-scope" class="block font-mono text-[10px] tracking-widest uppercase text-gallery-muted mb-2">Kategori Kolaborasi</label>
+                            <select id="project-scope" class="w-full px-4 py-3 rounded-xl bg-gallery-surface border border-gallery-border text-gallery-ink text-sm focus:outline-none focus:border-gallery-gold">
+                                <option value="Visual Identity & Graphic Design">Visual Identity &amp; Graphic Design</option>
+                                <option value="Interactive Web & Digital Exhibition">Interactive Web &amp; Digital Exhibition</option>
+                                <option value="Creative Direction">Creative Direction</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="visitor-message" class="block font-mono text-[10px] tracking-widest uppercase text-gallery-muted mb-2">Catatan untuk Kurator</label>
+                            <textarea id="visitor-message" rows="4" required placeholder="Ceritakan konsep, lini masa, atau ide pameran yang ingin Anda wujudkan..."
+                                      class="w-full px-4 py-3 rounded-xl bg-gallery-surface border border-gallery-border text-gallery-ink text-sm focus:outline-none focus:border-gallery-gold"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 rounded-full bg-gallery-gold text-gallery-bg font-mono text-xs tracking-[0.25em] uppercase font-bold hover:opacity-90 transition-all shadow-lg">
+                            Kirim Catatan ke Meja Kurator →
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         FOOTER ARSIP
+    ========================================================= -->
+    <footer class="relative z-10 border-t border-gallery-border py-10 px-4 sm:px-8 font-mono text-[11px] tracking-widest uppercase text-gallery-muted">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span>© 2026 THE ARCHIVE — PORTOFOLIO DESAIN. ALL RIGHTS RESERVED.</span>
+            <span>CURATED IN 4D SPATIAL EXPERIENCE</span>
+        </div>
+    </footer>
+
+    <!-- =========================================================
+         MODAL PLAKAT DETAIL KARYA
+    ========================================================= -->
+    <div id="exhibit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-md">
+        <div class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl bg-gallery-bg border border-gallery-gold/50 p-6 sm:p-8 shadow-2xl">
+            <button type="button" id="close-modal-btn" aria-label="Tutup Plakat" class="absolute top-5 right-5 w-10 h-10 rounded-full border border-gallery-border bg-gallery-card text-gallery-ink flex items-center justify-center font-mono text-sm hover:border-gallery-gold transition-colors">
+                ✕
+            </button>
+
+            <span id="modal-exhibit-id" class="font-mono text-xs tracking-[0.28em] uppercase text-gallery-gold block mb-2">EXHIBIT 01</span>
+            <h3 id="modal-title" class="font-serif text-3xl sm:text-4xl font-bold text-gallery-ink mb-4">Judul Karya</h3>
+
+            <div class="aspect-[16/9] rounded-2xl overflow-hidden border border-gallery-border mb-6 bg-gallery-surface">
+                <img id="modal-image" src="" alt="Pratinjau Karya" class="w-full h-full object-cover">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 py-4 border-y border-gallery-border font-mono text-xs mb-6">
+                <div>
+                    <span class="text-[10px] text-gallery-muted uppercase block">TAHUN AKUISISI</span>
+                    <span id="modal-year" class="text-gallery-ink font-bold">2026</span>
+                </div>
+                <div>
+                    <span class="text-[10px] text-gallery-muted uppercase block">KOLEKTOR / KLIEN</span>
+                    <span id="modal-client" class="text-gallery-ink font-bold">Klien</span>
+                </div>
+                <div>
+                    <span class="text-[10px] text-gallery-muted uppercase block">MEDIUM &amp; TOOLS</span>
+                    <span id="modal-medium" class="text-gallery-gold font-bold">Tools</span>
+                </div>
+            </div>
+
+            <div class="space-y-4 text-sm text-gallery-muted leading-relaxed">
+                <div>
+                    <h4 class="font-mono text-[11px] tracking-widest uppercase text-gallery-ink font-bold mb-1">01. Latar Belakang</h4>
+                    <p id="modal-background"></p>
+                </div>
+                <div>
+                    <h4 class="font-mono text-[11px] tracking-widest uppercase text-gallery-ink font-bold mb-1">02. Proses Penciptaan</h4>
+                    <p id="modal-process"></p>
+                </div>
+                <div>
+                    <h4 class="font-mono text-[11px] tracking-widest uppercase text-gallery-ink font-bold mb-1">03. Dampak Kuratorial</h4>
+                    <p id="modal-impact"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         NOTIFIKASI TOAST MUSEUM
+    ========================================================= -->
+    <div id="museum-toast" class="fixed bottom-6 right-6 z-50 translate-y-24 opacity-0 pointer-events-none transition-all duration-500 px-5 py-3.5 rounded-2xl bg-gallery-ink text-gallery-bg font-mono text-xs tracking-wider shadow-2xl border border-gallery-gold">
+        <span id="museum-toast-text">Pesan berhasil dicatat.</span>
+    </div>
+
+    <!-- =========================================================
+         JAVASCRIPT: SMOOTH SCROLL, PORTAL 4D & INTERAKSI
+                                                                 ========================================================= -->
+    <script src="script.js"></script>
+</body>
+</html>

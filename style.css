@@ -1,0 +1,303 @@
+/* =========================================================
+           PALET WARNA MULTI-SPEKTRUM 4D (PER RUANGAN GALERI)
+        ========================================================= */
+        :root,
+        body[data-theme="ivory"] {
+            --bg-color: #F8F7F4;
+            --card-bg: rgba(255, 255, 255, 0.78);
+            --surface-bg: rgba(239, 236, 229, 0.85);
+            --ink-color: #1A1A1A;
+            --muted-color: #5C5A55;
+            --accent-color: #B89F5D;
+            --accent-dark: #8C7335;
+            --border-color: rgba(26, 26, 26, 0.14);
+            --accent-glow: rgba(184, 159, 93, 0.18);
+            --orb-1: rgba(184, 159, 93, 0.22);
+            --orb-2: rgba(212, 195, 145, 0.24);
+        }
+
+        body[data-theme="amethyst"] {
+            --bg-color: #140B24;
+            --card-bg: rgba(31, 17, 56, 0.74);
+            --surface-bg: rgba(45, 24, 82, 0.82);
+            --ink-color: #F5F0FF;
+            --muted-color: #C4B5FD;
+            --accent-color: #E879F9;
+            --accent-dark: #F0ABFC;
+            --border-color: rgba(232, 121, 249, 0.24);
+            --accent-glow: rgba(232, 121, 249, 0.22);
+            --orb-1: rgba(192, 38, 211, 0.24);
+            --orb-2: rgba(126, 34, 206, 0.26);
+        }
+
+        body[data-theme="sapphire"] {
+            --bg-color: #091326;
+            --card-bg: rgba(15, 31, 61, 0.76);
+            --surface-bg: rgba(23, 46, 89, 0.82);
+            --ink-color: #F0F7FF;
+            --muted-color: #93C5FD;
+            --accent-color: #38BDF8;
+            --accent-dark: #7DD3FC;
+            --border-color: rgba(56, 189, 248, 0.24);
+            --accent-glow: rgba(56, 189, 248, 0.20);
+            --orb-1: rgba(14, 165, 233, 0.22);
+            --orb-2: rgba(37, 99, 235, 0.24);
+        }
+
+        body[data-theme="emerald"] {
+            --bg-color: #071D17;
+            --card-bg: rgba(12, 46, 37, 0.76);
+            --surface-bg: rgba(18, 66, 53, 0.82);
+            --ink-color: #ECFDF5;
+            --muted-color: #6EE7B7;
+            --accent-color: #34D399;
+            --accent-dark: #A7F3D0;
+            --border-color: rgba(52, 211, 153, 0.24);
+            --accent-glow: rgba(52, 211, 153, 0.20);
+            --orb-1: rgba(16, 185, 129, 0.22);
+            --orb-2: rgba(5, 150, 105, 0.24);
+        }
+
+        body[data-theme="terracotta"] {
+            --bg-color: #21100A;
+            --card-bg: rgba(48, 23, 14, 0.76);
+            --surface-bg: rgba(69, 33, 20, 0.82);
+            --ink-color: #FFF7ED;
+            --muted-color: #FDBA74;
+            --accent-color: #FB923C;
+            --accent-dark: #FED7AA;
+            --border-color: rgba(251, 146, 60, 0.24);
+            --accent-glow: rgba(251, 146, 60, 0.20);
+            --orb-1: rgba(234, 88, 12, 0.22);
+            --orb-2: rgba(194, 65, 12, 0.24);
+        }
+
+        /* =========================================================
+           TRANSISI TEMA WARNA HALUS (MULTI-SPECTRUM 4D ROOMS)
+        ========================================================= */
+        body,
+        header,
+        .bg-gallery-bg,
+        .bg-gallery-card,
+        .bg-gallery-surface,
+        .text-gallery-ink,
+        .text-gallery-muted,
+        .text-gallery-gold,
+        .text-gallery-goldDark,
+        .border-gallery-border,
+        .border-gallery-gold,
+        .bg-gallery-gold,
+        .bg-gallery-goldDark,
+        .bg-gallery-ink,
+        .exhibit-card {
+            transition: background-color 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                        color 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Mode instan saat di dalam layar putih polos portal EXPERIENCE */
+        body.portal-instant-swap,
+        body.portal-instant-swap * {
+            transition-duration: 0s !important;
+        }
+
+        .bg-gallery-bg { background-color: var(--bg-color); }
+        .bg-gallery-card { background-color: var(--card-bg); }
+        .bg-gallery-surface { background-color: var(--surface-bg); }
+        .text-gallery-ink { color: var(--ink-color); }
+        .text-gallery-muted { color: var(--muted-color); }
+        .text-gallery-gold { color: var(--accent-color); }
+        .text-gallery-goldDark { color: var(--accent-dark); }
+        .border-gallery-border { border-color: var(--border-color); }
+        .border-gallery-gold { border-color: var(--accent-color); }
+        .bg-gallery-gold { background-color: var(--accent-color); }
+        .bg-gallery-goldDark { background-color: var(--accent-dark); }
+        .bg-gallery-ink { background-color: var(--ink-color); }
+
+        /* Header adaptif mengikuti tema ruangan aktif */
+        #main-header {
+            background-color: color-mix(in srgb, var(--bg-color) 86%, transparent);
+            border-bottom-color: var(--border-color);
+        }
+
+        html.lenis, html.lenis body {
+            height: auto;
+        }
+        .lenis.lenis-smooth {
+            scroll-behavior: auto !important;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--ink-color);
+            overflow-x: hidden;
+        }
+
+        /* Tekstur kertas museum halus */
+        .paper-grain {
+            background-image: radial-gradient(var(--border-color) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        /* Aurora Orbs mengambang di latar */
+        .aurora-orb {
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(110px);
+            pointer-events: none;
+            z-index: 0;
+            transition: background 1.1s ease;
+            animation: floatOrb 16s ease-in-out infinite alternate;
+        }
+        @keyframes floatOrb {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            100% { transform: translate3d(40px, -35px, 0) scale(1.12); }
+        }
+
+        /* Bingkai Karya Seni (Matte Board Effect) & 3D Tilt */
+        .museum-frame {
+            background: var(--card-bg);
+            backdrop-filter: blur(14px);
+            padding: 1.25rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.14);
+            transform-style: preserve-3d;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.4s ease,
+                        background-color 0.85s ease,
+                        border-color 0.85s ease;
+        }
+        @media (min-width: 768px) {
+            .museum-frame {
+                padding: 1.75rem;
+            }
+        }
+
+        /* Kilau Holografik saat hover kartu 3D */
+        .holo-glare {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            background: radial-gradient(circle at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255, 255, 255, 0.26), transparent 62%);
+            z-index: 15;
+        }
+        .tilt-card:hover .holo-glare {
+            opacity: 1;
+        }
+
+        /* Animasi Entrance Awal (Smooth Choreography) */
+        .hero-entrance-item {
+            opacity: 0;
+            transform: translate3d(0, 26px, 0) scale(0.985);
+            transition: opacity 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+        .hero-entrance-item.entered {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        /* Animasi Scroll-Reveal */
+        .reveal-item {
+            opacity: 0;
+            transform: translate3d(0, 28px, 0);
+            transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+        .reveal-item.is-visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .collection-card {
+            opacity: 0;
+            transition: opacity .8s ease, transform .9s cubic-bezier(.16,1,.3,1), background-color .85s ease, border-color .85s ease;
+            will-change: opacity, transform;
+        }
+        .collection-card.from-left { transform: translate3d(-72px, 18px, 0); }
+        .collection-card.from-right { transform: translate3d(72px, 18px, 0); }
+        .collection-card.is-visible { opacity: 1; transform: translate3d(0,0,0); }
+        @media (prefers-reduced-motion: reduce) {
+            .collection-card, .collection-card.from-left, .collection-card.from-right { transition: none; transform: none; opacity: 1; }
+        }
+
+        .art-frame-reveal {
+            clip-path: inset(6% 0 6% 0 round 12px);
+            opacity: 0.25;
+            transform: scale(0.97);
+            transition: clip-path 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 1.15s ease,
+                        transform 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .art-frame-reveal.is-visible {
+            clip-path: inset(0% 0 0% 0 round 12px);
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .gold-rule-draw {
+            transform: scaleX(0);
+            transform-origin: center;
+            transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .gold-rule-draw.is-visible {
+            transform: scaleX(1);
+        }
+
+        /* Before/After Slider Handle */
+        .comparison-slider-handle {
+            touch-action: none;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 999px;
+        }
+
+        /* Pergantian tema global yang stabil saat berpindah ruangan. */
+        body,
+        body * {
+            transition-property: background-color, color, border-color, box-shadow;
+            transition-duration: 0.85s;
+            transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Jangan memberi transisi warna pada elemen yang sedang dianimasikan. */
+        canvas,
+        .aurora-orb,
+        .holo-glare,
+        .hero-entrance-item,
+        .reveal-item,
+        .art-frame-reveal,
+        .gold-rule-draw,
+        [class*="animate-"] {
+            transition-property: none;
+        }
+
+        /* Pastikan utility Tailwind tidak memotong durasi transisi tema. */
+        body[data-theme] #main-header,
+        body[data-theme] .bg-gallery-bg,
+        body[data-theme] .bg-gallery-card,
+        body[data-theme] .bg-gallery-surface,
+        body[data-theme] .text-gallery-ink,
+        body[data-theme] .text-gallery-muted,
+        body[data-theme] .text-gallery-gold,
+        body[data-theme] .text-gallery-goldDark,
+        body[data-theme] .border-gallery-border,
+        body[data-theme] .border-gallery-gold,
+        body[data-theme] .exhibit-card {
+            transition-duration: 0.85s !important;
+            transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
